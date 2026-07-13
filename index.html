@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GallopTrack — Hệ Thống Quản Lý Giải Đua Ngựa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN OVERLAY
+     ══════════════════════════════════════ -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">🏇</div>
+    <h2>GallopTrack</h2>
+    <p class="login-sub">Hệ thống quản lý giải đua ngựa chuyên nghiệp</p>
+
+    <input class="form-control" type="text"     placeholder="Tên đăng nhập" value="demo_user"/>
+    <input class="form-control" type="password" placeholder="Mật khẩu"      value="••••••••"/>
+
+    <button class="btn btn-gold btn-login" onclick="doLogin('Admin')">
+      <i class="fa fa-sign-in-alt"></i> Đăng nhập
+    </button>
+
+    <div class="login-divider">hoặc truy cập nhanh theo vai trò</div>
+
+    <div class="role-quick-grid">
+      <button class="role-quick-btn" onclick="doLogin('Admin')">🛡️ Admin</button>
+      <button class="role-quick-btn" onclick="doLogin('Horse Owner')">🐴 Horse Owner</button>
+      <button class="role-quick-btn" onclick="doLogin('Jockey')">👤 Jockey</button>
+      <button class="role-quick-btn" onclick="doLogin('Race Referee')">⚖️ Race Referee</button>
+      <button class="role-quick-btn" onclick="doLogin('Spectator')">👁️ Spectator</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+     ══════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🏇</div>
+      <div class="logo-text">
+        <strong>GallopTrack</strong>
+        <span>Race Management</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-switcher">
+    <label>Vai trò hiện tại</label>
+    <select id="roleSelect" onchange="switchRole(this.value)">
+      <option value="Admin">🛡️ Admin</option>
+      <option value="Horse Owner">🐴 Horse Owner</option>
+      <option value="Jockey">👤 Jockey</option>
+      <option value="Race Referee">⚖️ Race Referee</option>
+      <option value="Spectator">👁️ Spectator</option>
+    </select>
+  </div>
+
+  <div class="nav-menu" id="navMenu">
+    <!-- Rendered by app.js → renderNav() -->
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="avatar" id="avatarEl">AD</div>
+      <div>
+        <div style="font-weight:600;color:var(--cream);font-size:13px;" id="userNameEl">Nguyễn Admin</div>
+        <div style="font-size:11px;color:var(--gray);"                  id="userRoleEl">Administrator</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     MAIN
+     ══════════════════════════════════════ -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="tb-btn notif-dot" title="Thông báo"><i class="fa fa-bell"></i></div>
+      <div class="tb-btn" title="Tìm kiếm"><i class="fa fa-search"></i></div>
+      <div class="tb-btn" title="Cài đặt"><i class="fa fa-cog"></i></div>
+    </div>
+  </div>
+
+  <div id="content">
+    <!-- Rendered by app.js → navigate() -->
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
