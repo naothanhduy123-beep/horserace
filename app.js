@@ -1583,24 +1583,108 @@ function navigate(id) {
   if (id === 'ref-live' || id === 'spec-live') startRaceTimer();
 }
 
-function switchRole(role) {
+/* ──────────────────────────────────────────
+   ACCOUNTS  (username → { role, name, ... })
+   ────────────────────────────────────────── */
+const ACCOUNTS = {
+  'admin':       { password: 'admin123',   role: 'Admin',        displayName: 'Nguyễn Admin' },
+  'chunguua':    { password: 'owner123',   role: 'Horse Owner',  displayName: 'Trần Văn Chủ' },
+  'leminhky':    { password: 'jockey123',  role: 'Jockey',       displayName: 'Lê Minh Kỵ'  },
+  'phamtrongai': { password: 'referee123', role: 'Race Referee', displayName: 'Phạm Thị Trọng' },
+  'vuthikan':    { password: 'spec123',    role: 'Spectator',    displayName: 'Vũ Thị Khán' },
+};
+
+const ROLE_ICONS = {
+  'Admin':        '🛡️',
+  'Horse Owner':  '🐴',
+  'Jockey':       '👤',
+  'Race Referee': '⚖️',
+  'Spectator':    '👁️',
+};
+
+/* Fill login form when clicking a demo account */
+function fillLogin(user, pass) {
+  document.getElementById('inputUser').value = user;
+  document.getElementById('inputPass').value = pass;
+  document.getElementById('inputUser').focus();
+}
+
+/* Toggle password visibility */
+function togglePassword() {
+  const inp = document.getElementById('inputPass');
+  const ico = document.querySelector('#togglePass i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'fa fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'fa fa-eye';
+  }
+}
+
+/* Main login handler */
+function doLogin() {
+  const username = document.getElementById('inputUser').value.trim().toLowerCase();
+  const password = document.getElementById('inputPass').value;
+  const errBox   = document.getElementById('loginError');
+  const errMsg   = document.getElementById('loginErrorMsg');
+
+  // Validate
+  if (!username || !password) {
+    errMsg.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  const account = ACCOUNTS[username];
+  if (!account) {
+    errMsg.textContent = `Tài khoản "${username}" không tồn tại.`;
+    errBox.style.display = 'block';
+    return;
+  }
+  if (account.password !== password) {
+    errMsg.textContent = 'Mật khẩu không đúng. Vui lòng thử lại.';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  // Success — hide error, hide overlay, load role
+  errBox.style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'none';
+  loadRole(account.role, account.displayName);
+  toast(`👋 Xin chào, ${account.displayName}!`);
+}
+
+/* Load a role into the UI after login */
+function loadRole(role, displayName) {
   currentRole = role;
   const rd = ROLES[role];
-  document.getElementById('avatarEl').textContent    = rd.avatar;
-  document.getElementById('userNameEl').textContent  = rd.name;
-  document.getElementById('userRoleEl').textContent  = rd.label;
 
-  const firstPage = ROLES[role].nav[0].items[0].id;
+  // Sidebar user info
+  document.getElementById('avatarEl').textContent   = displayName.split(' ').map(w => w[0]).slice(-2).join('').toUpperCase();
+  document.getElementById('userNameEl').textContent = displayName;
+  document.getElementById('userRoleEl').textContent = rd.label;
+
+  // Role badge (replaces old dropdown)
+  document.getElementById('roleBadgeIcon').textContent  = ROLE_ICONS[role] || '👤';
+  document.getElementById('roleBadgeLabel').textContent = rd.label;
+
+  const firstPage = rd.nav[0].items[0].id;
   currentPage = firstPage;
   renderNav(role);
   navigate(firstPage);
-  toast(`🔄 Đã chuyển vai trò: ${role}`);
 }
 
-function doLogin(role) {
-  document.getElementById('loginOverlay').style.display = 'none';
-  document.getElementById('roleSelect').value = role;
-  switchRole(role);
+/* Logout */
+function logout() {
+  clearInterval(raceTimerInterval);
+  // Reset form
+  document.getElementById('inputUser').value = '';
+  document.getElementById('inputPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('content').innerHTML = '';
+  document.getElementById('navMenu').innerHTML = '';
 }
 
 /* ──────────────────────────────────────────
@@ -1661,5 +1745,8 @@ function submitPredict() {
    INIT
    ────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('roleSelect').value = 'Admin';
+  // Press Enter on username field moves to password
+  document.getElementById('inputUser').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('inputPass').focus();
+  });
 });
